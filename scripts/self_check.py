@@ -29,7 +29,7 @@ except ImportError:
     print("缺少依赖 openpyxl，请先执行：pip install openpyxl", file=sys.stderr)
     raise SystemExit(2)
 
-VERSION = "1.7.0"
+VERSION = "1.8.4"
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 SCRIPTS = HERE
@@ -255,7 +255,21 @@ def check_sql_cases(d: pathlib.Path, source: pathlib.Path | None) -> None:
         RESULT.skip("S04 源码别名清单不扩张", "未提供有效 --source")
         return
     alias_csv = d / "aliases.csv"
-    p = run("check_sql.py", source, "--no-cross", "--dump-aliases", alias_csv)
+    # 历史报表基线只包含 .txt；后续新增的辅助 .sql/.workbuddy 备份不应改变这份回归基线
+    ignored = {".workbuddy", ".git", "__pycache__", "node_modules", ".venv", "venv", "工作脚本归档"}
+    targets = []
+    if source.is_dir():
+        for p in source.rglob("*.txt"):
+            rel = p.relative_to(source)
+            if not any(part in ignored for part in rel.parts):
+                targets.append(p)
+    else:
+        targets = [source]
+    targets = sorted(targets)
+    if not targets:
+        RESULT.skip("S04 源码别名清单不扩张", "源码目录没有 .txt")
+        return
+    p = run("check_sql.py", *targets, "--no-cross", "--dump-aliases", alias_csv)
     out = (p.stdout or "") + (p.stderr or "")
     scanned = sum(int(n) for n in re.findall(r"SELECT：扫描 (\d+) 个", out))
     outer = sum(int(n) for n in re.findall(r"最外层 (\d+) 个", out))

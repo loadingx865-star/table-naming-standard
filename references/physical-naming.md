@@ -1,5 +1,6 @@
-# 物理名规范（v1.5）
+# 物理名规范（v1.5，历史项目）
 
+> **当前 BI 项目请先读 `warehouse-development-standard.md`。** 本文件中的 `purchase_amt`、`updated_at`、`ods_<源系统>_<源表>` 无后缀写法属于历史供应链 Excel 迁移标准，不再作为当前项目新建表的命名依据；当前项目仅 ODS 表名保留 `_rt/_di/_df` 后缀，DIM/DWD/DWS/ADS 表名和视图名不带后缀。
 > 版本以仓库根目录 `VERSION` 为准，变更记录见 `CHANGELOG.md`。
 > 本文件解决一件事：**Excel 层用中文标准名，数仓层用英文物理名，两者必须一一对应**。
 > 中文标准名以 `field-dictionary.md` 为唯一真值；本文件只规定它对应的英文名，不新增业务概念。

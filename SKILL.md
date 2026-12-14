@@ -1,12 +1,12 @@
 ---
 name: table-naming-standard
-description: 兔宝宝供应链公司 Excel/数据表与数仓建表统一规范（用户级，跨目录跨工作区生效）。在新建任何报表、台账、登记表、分析表，或修改现有表字段名/字段类型、跨表整合数据、为系统开发/数据库导入准备数据、编写报表 SQL 或 CREATE TABLE 时必须使用。解决四类统一管理问题：①中文含义相同但字段名写法不一致（供应商/供应商名称/供应厂家）；②同名字段在不同表中数据类型不一致（日期存文本、编码丢前导零、布尔值混用、百分比存百分点），导致无法跨表关联和后续开发；③同一指标多口径混用（下单/采购、计划交期/修正交期）导致同名异义；④SQL 结果集与数仓物理名脱节，无法生成可追溯的 DDL。提供标准字段字典（标准名/类型/格式/枚举）、旧字段名映射对照表（含⚠️待确认项）、类型规范细则与可执行校验脚本、SQL 结果集/物理名/DDL 规约和自检入口。触发词：建表、新表、字段名、字段类型、字段规范、表结构、台账、报表设计、字段统一、字段映射、数据入库、系统对接、报表SQL、SQL结果集、CREATE TABLE、DDL、数仓建表、ODS/DWD/DWS/ADS、英文物理名、技能自检。
+description: 兔宝宝供应链公司 Excel/数据表与数仓建表统一规范（用户级，跨目录跨工作区生效）。在新建任何报表、台账、登记表、分析表，或修改现有表字段名/字段类型、跨表整合数据、为系统开发/数据库导入准备数据、编写报表 SQL 或 CREATE TABLE 时必须使用。解决四类统一管理问题：①中文含义相同但字段名写法不一致（供应商/供应商名称/供应厂家）；②同名字段在不同表中数据类型不一致（日期存文本、编码丢前导零、布尔值混用、百分比存百分点），导致无法跨表关联和后续开发；③同一指标多口径混用（下单/采购、计划交期/修正交期）导致同名异义；④SQL 结果集与数仓物理名脱节，无法生成可追溯的 DDL。提供标准字段字典（标准名/类型/格式/枚举）、旧字段名映射对照表（含⚠️待确认项）、类型规范细则与可执行校验脚本、数仓开发规范（ODS/DIM/DWD/DWS/ADS、ETL/调度命名）、SQL 结果集/物理名/DDL 规约和自检入口。触发词：建表、新表、字段名、字段类型、字段规范、表结构、台账、报表设计、字段统一、字段映射、数据入库、系统对接、报表SQL、SQL结果集、CREATE TABLE、DDL、数仓建表、数仓开发规范、ETL命名、调度命名、ODS/DWD/DWS/ADS、英文物理名、技能自检。
 agent_created: true
 ---
 
 # 供应链建表规范（table-naming-standard）
 
-> 规范版本 **1.7.0**。单一版本源为仓库根目录 `VERSION`，变更记录见 `CHANGELOG.md`；references 与 scripts 各自的版本号是该文件最后一次实质性变更的版本，不代表整体版本。
+> 规范版本 **1.8.9**。单一版本源为仓库根目录 `VERSION`，变更记录见 `CHANGELOG.md`；references 与 scripts 各自的版本号是该文件最后一次实质性变更的版本，不代表整体版本。
 
 ## 目标
 
@@ -16,6 +16,7 @@ agent_created: true
 2. **类型一致**：同一个标准字段名在所有表中的数据类型、格式、取值规则必须完全相同——杜绝“表1日期是日期型、表2日期是文本型”这类阻断开发的问题。
 3. **口径可辨**：同一指标的多口径必须显式命名，不得共用裸名——如“下单金额”与“采购金额”、“计划交期及时交付率”与“修正交期及时交付率”，不得都叫“金额”“及时率”。
 4. **名实可落**：中文标准名必须有唯一英文物理名，能直接生成 DDL；SQL 结果集列名必须能追溯到标准名。否则规范只停在 Excel 里，进不了数仓。
+5. **数仓标准统一**：当前 BI 项目的 ODS/DIM/DWD/DWS/ADS、字段、ETL、调度、接口命名，统一按 `references/warehouse-development-standard.md` 执行；仅 ODS 表名保留 `_rt/_di/_df` 刷新策略后缀，DIM/DWD/DWS/ADS 表名和视图名不带后缀；旧项目的 `_amt/_at` 字段名不再用于当前项目新表。
 
 ## 适用场景
 
@@ -34,11 +35,11 @@ agent_created: true
 | 改造旧表 | `mapping.md` + `example-migration.md` | 迁移清单、⚠️ 确认项、补列清单、校验报告 |
 | 跨表整合/入库 | 本文 §5 + `type-standard.md` 第四节 | 校验清单；先跑 `check_cross.py` 再 JOIN |
 | 遇到字典外字段 | 本文 §6 | 候选名 + 类型 + 用户确认记录 |
-| 数仓建表 / 写 DDL | `physical-naming.md` + `ddl-standard.md` | 物理名对照表、DDL 脚本（含中文 COMMENT）、上线检查清单 |
+| 数仓开发 / 建表 / 写 DDL | **先读 `warehouse-development-standard.md`**，类型/索引参考 `ddl-standard.md` | 分层/表名/字段/ETL/调度命名清单、DDL 脚本、上线检查清单 |
 | 改 SQL / 出数 | `sql-result-standard.md` | 列名与口径清单、迁移前后对账结果 |
 | 多表合并前体检 | 本文 §3 + `check_cross.py` | 跨表类型冲突与编码体系报告 |
 | 提交 SQL 前 | `sql-result-standard.md` + `check_sql.py` | 列名/口径问题清单；ERROR 归零再提交 |
-| 生成 DDL | `gen_dict_csv.py` + `gen_ddl.py` | 可执行 `CREATE TABLE`（含中文 COMMENT） |
+| 生成历史供应链 DDL | `gen_dict_csv.py` + `gen_ddl.py` | 旧项目字典的 `CREATE TABLE`；**当前 BI 项目不得直接使用旧字典生成 DDL** |
 | 技能自身升级/发布 | 本文 §8 + `self_check.py` | 回归报告、版本记录、回滚备份 |
 
 ## 核心规则（强制，逐条自查）
@@ -142,11 +143,11 @@ Excel 层的规范只管到“表长什么样”。往下还有两层，必须�
 |---|---|---|---|
 | 业务表层 | Excel 台账/报表 | 本文 §1–§4 + `field-dictionary.md` | `check_table.py` 单表校验 |
 | 数据集成层 | 报表 SQL 结果集 | `sql-result-standard.md` | 导出后跑 `check_table.py`；多表跑 `check_cross.py` |
-| 数仓物理层 | DDL / 库表字段 | `physical-naming.md` + `ddl-standard.md` | 上线检查清单逐条确认 |
+| 数仓物理层 | DDL / 库表字段 | **`warehouse-development-standard.md`** + `ddl-standard.md`（历史示例仅参考） | 上线检查清单逐条确认；表 COMMENT 简洁说明作用，粒度/加载方式写文件头、设计文档和元数据 |
 
 三条硬约束：
 
-- **中文名 ↔ 英文物理名一一对应**，不得直译（`采购金额(元)` 不是 `purchase_amount_yuan` 而是 `purchase_amt`），查 `physical-naming.md` 第四节；字典新增字段时同步补该表。
+- **当前项目以数仓开发规范为准**：表名/字段名按 `warehouse-development-standard.md`；`采购金额` 当前物理名为 `purchase_amount`，`更新`用 `update_time`，不得沿用旧项目的 `purchase_amt`、`updated_at`。仅 ODS 表名保留 `_rt/_di/_df` 刷新策略后缀，DIM/DWD/DWS/ADS 表名和视图名不带后缀；旧 `physical-naming.md` 仅用于历史供应链 Excel 迁移。
 - **类型落到物理层**：比率存小数 `DECIMAL(6,4)`、金额 `DECIMAL(18,2)`、编码 `VARCHAR`、纯日期 `DATE`（不用 `DATETIME` 带 `00:00:00`），见 `ddl-standard.md` 第二节。
 - **SQL 输出列可追溯**：每列显式 `AS` 且能对回标准名；时间差禁止 `ABS()`、比率禁止 `*100` 与 `'%'` 拼接，见 `sql-result-standard.md` 第三节。
 
@@ -198,7 +199,7 @@ Excel 层的规范只管到“表长什么样”。往下还有两层，必须�
 | 明细表无主键、无 `数据更新时间` | 补 `明细行号` 与 `数据更新时间` |
 | SQL 用 `ABS(DATEDIFF())` 算延期/剩余天数 | 保号，别名体现方向（`_delay_days` / `_remain_days`），见 `sql-result-standard.md` 3.1 |
 | 比率 `*100` 且把 `%` 拼进字符串 | 存小数，`ROUND(x / NULLIF(y,0), 4)` |
-| SQL 列名驼峰/单引号/数字后缀并存 | 显式 `AS`，统一物理名，见 `physical-naming.md` 第三节 |
+| SQL 列名驼峰/单引号/数字后缀并存 | 显式 `AS`，当前项目按 `warehouse-development-standard.md` 第六节统一字段名 |
 | 只校验单表就 JOIN | 先跑 `check_cross.py`；编码前缀不同（`GT-` vs `TBGT26-`）必须建对照表 |
 
 ## 8. 技能自身维护与迭代
@@ -236,21 +237,22 @@ python scripts/gen_ddl.py --table <测试表> --fields <字段清单>
 
 ## Resources
 
-- `references/field-dictionary.md` — 标准字段字典 v1.5（标准名、类型、格式/枚举、单位、主键/必备标记、指标字段模板）。枚举值写在「格式/规则」列，校验脚本会直接解析。新建表或命名存疑时加载。
+- **`references/warehouse-development-standard.md`** — **当前项目数仓开发唯一标准 v1.9**：依据技术蓝图 3.2 节，覆盖 ODS/DIM/DWD/DWS/ADS 表名（仅 ODS 保留 `_rt/_di/_df` 后缀、ODS schema/table 边界去重）、ODS 一个源表一张表（8.0）、DWD 一个业务对象一张表（7.4）、ADS 一个数据集一张表（7.5，同粒度多报表共表 + `report_code` 来源标识 + 中文备注冲突取样板报表）、字段后缀、ETL/调度/接口命名、模型粒度、DDL、审计字段（仅 `etl_time`，固定最后一行、默认 NULL）、数据字典/血缘和评审清单。当前项目建表、改表、写 DDL 必须先读本文件。
+- `references/field-dictionary.md` — **历史供应链字段字典 v1.5**（标准名、类型、格式/枚举、单位、主键/必备标记、指标字段模板）。当前 BI 项目仅参考字段口径，不直接作为当前项目字典；当前项目字段规则见 `warehouse-development-standard.md`。
 - `references/type-standard.md` — 类型规范细则 v1.5：六类型定义、存储/显示/精度规则、枚举别名、常见错型修正、跨表校验清单、类型探测方法、数据库类型映射。涉及类型问题时加载。
 - `references/mapping.md` — 旧字段名→标准名映射 v1.5，覆盖 12 表全部异名与取值风险，含 ⚠️ 待确认项、🔶 候选名、登记明细表补列清单。改造旧表时加载。
 - `references/example-migration.md` — 柜体登记表与 Sku分析表的完整改造示例（改名→类型修正→补列→确认项→校验）。第一次改造旧表时先看。
-- `references/physical-naming.md` — 物理名规范 v1.5：双名制、分层与表名、字段后缀约定、缩写白名单、**142 条字段中英对照**。写 DDL 或需要英文名时加载。
-- `references/ddl-standard.md` — DDL 建表规约 v1.5：建表六要素、类型映射（MySQL/StarRocks）、字段顺序、主键/索引/分区、枚举落地、四层 DDL 示例、上线检查清单。
+- `references/physical-naming.md` — **历史供应链 Excel 物理名规范 v1.5**：`_amt/_at` 等字段名仅用于旧表迁移；当前 BI 项目以 `warehouse-development-standard.md` 为准，不要用它命名新表。当前项目仅 ODS 保留 `_rt/_di/_df` 后缀。
+- `references/ddl-standard.md` — **历史 DDL 规约 v1.5**：类型映射、索引、分区结构可复用；示例中的 `purchase_amt` 不是当前项目字段名标准；当前项目仅 ODS 表名保留 `_rt/_di/_df` 后缀。当前项目先读 `warehouse-development-standard.md`。
 - `references/sql-result-standard.md` — SQL 结果集规范 v1.5：列名规则、口径规则（禁 `ABS`、禁 `*100`、除法零保护）、schema 参数化、文件头注释模板、源码现状对照与迁移步骤。
 - `references/alias-mapping.md` — 源码别名归一映射 v1.6：266 个 SQL 别名的「标准中文名 + 英文物理名 + 处理方式」，含 45 个多源别名裁定与 68 个需改造项。改 SQL 前先查。
-- `references/field-dictionary.csv` — 字典结构化版（148 行，含物理名/类型/小数位/枚举/必填），由 `gen_dict_csv.py` 从两份 md 生成，**不要手改**。
+- `references/field-dictionary.csv` — **历史供应链字典结构化版**（148 行，含物理名/类型/小数位/枚举/必填），由 `gen_dict_csv.py` 生成，**不要手改**；当前 BI 项目不直接使用。
 - `scripts/check_table.py` — 单表校验器 v1.7.0：结构/原始表头空格/跨表公式/字段名/真实类型/显示格式/不可见字符/占位符/布尔/枚举/精度/百分点嫌疑/主键，输出 markdown 报告（需 openpyxl；空表明确提示类型未验证）。
 - `scripts/check_cross.py` — 跨表一致性校验器 v1.7.0：跨表类型冲突（空列不参与）、字典类型偏差、关联键编码前缀/长度/取值交集、枚举跨表不一致。一次接受 2 个以上 xlsx。
 - `scripts/check_sql.py` — SQL 结果集校验器 v1.7.0：安全检查覆盖子查询/CTE（`ABS` 抹方向、`*100` 与 `%` 拼接、除法零保护等），最终输出列检查单引号别名、数字后缀、裸列、`*` 通配、UAT schema 硬编码、业务枚举硬编码、副本命名、缺文件头；跨文件查同义异名/同名异义。`--dump-aliases` 导出最终输出别名，自动跳过 `.workbuddy/.git` 等目录。
 - `scripts/gen_dict_csv.py` — 字典结构化导出 v1.7.0：合并 `field-dictionary.md` 与 `physical-naming.md`，输出确定性 CSV；`--check` 校验缺物理名、物理名重复/同义冲突以及 CSV 是否与 md 一致。
-- `scripts/gen_ddl.py` — DDL 生成器 v1.7.0：按中文字段清单生成 `CREATE TABLE`（MySQL/StarRocks），自动带类型、精度、中文 COMMENT、主键与编码索引，支持派生指标字段；拒绝非法表名、重复字段和非法修饰符。
-- `scripts/self_check.py` — 技能自检入口 v1.7.0：动态生成样例，覆盖 28 项 Excel/跨表/SQL/字典/DDL 回归；发布前必须全 PASS。
+- `scripts/gen_ddl.py` — **历史供应链字典 DDL 生成器 v1.7.0**：按旧 `field-dictionary.csv` 生成 `CREATE TABLE`；当前 BI 项目不得直接用它生成新表，需先建立项目字段字典或手写 DDL。
+- `scripts/self_check.py` — 技能自检入口 v1.8.4：动态生成样例，覆盖 28 项 Excel/跨表/SQL/字典/DDL 回归；源码基线只读取报表 `.txt` 并跳过 `.workbuddy` 备份与 `工作脚本归档`，发布前必须全 PASS。
 - `VERSION` — 规范版本号单一来源。
 - `CHANGELOG.md` — 逐版本变更记录，含每处缺陷的现象、原因、影响与修复方式。
 - 勘察背景：`C:\Users\admin\Desktop\兔宝宝\供应链公司\01家居供应中心\01采购业务\_字段分析_勘察报告.md`（一次性来源，仅作背景；规范以本 skill 的 references 为准，不依赖该路径可用性）。

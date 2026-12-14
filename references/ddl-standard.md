@@ -1,5 +1,6 @@
-# DDL 建表规约（v1.5）
+# DDL 建表规约（v1.5，历史项目）
 
+> **当前 BI 项目的表名/字段命名以 `warehouse-development-standard.md` 为准。** 本文件的类型映射、索引和分区结构可复用，但示例中的 `purchase_amt` 等字段名不属于当前项目命名标准；当前项目仅 ODS 表名保留 `_rt/_di/_df` 后缀，DIM/DWD/DWS/ADS 表名和视图名不带后缀。
 > 版本以仓库根目录 `VERSION` 为准，变更记录见 `CHANGELOG.md`。
 > 适用：MySQL 8.0 为主，StarRocks / Doris 差异在对应位置单列。
 > 字段名依据 `physical-naming.md`，字段类型依据 `type-standard.md` 第六节，注释文本取自 `field-dictionary.md` 的说明列。

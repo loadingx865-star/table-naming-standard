@@ -1,5 +1,9 @@
 # table-naming-standard — 兔宝宝供应链公司建表统一规范（WorkBuddy Skill）
 
+> 当前版本：**1.8.9**（版本单一来源见 `VERSION`，逐版变更见 `CHANGELOG.md`）
+>
+> 当前 BI 项目的数仓开发标准以 `references/warehouse-development-standard.md` 为准：ODS/DIM/DWD/DWS/ADS 表名统一 `_di/_df` 后缀，所有物化表保留 `etl_time` 审计字段。
+
 兔宝宝供应链公司 Excel/数据表与数仓建表统一规范，封装为 WorkBuddy 用户级 Skill，解决四类统一管理问题：
 
 1. **同义不同名**：中文含义相同但字段名写法不一致（供应商/供应商名称/供应厂家）→ 标准字段字典 + 旧名映射
@@ -11,24 +15,28 @@
 
 ```
 table-naming-standard/
-├── SKILL.md                      # 主规范：核心规则 + 三套工作流程（新建表/改造旧表/跨表校验）
+├── SKILL.md                      # 主规范：核心规则 + 工作流程
+├── VERSION                       # 版本单一来源（当前 1.8.9）
+├── CHANGELOG.md                  # 逐版变更记录
+├── README.md                     # 仓库说明
 ├── references/
-│   ├── field-dictionary.md       # 标准字段字典（标准名/类型/格式/枚举/主键标注）
-│   ├── field-dictionary.csv      # 字典 CSV 版（供脚本与系统读取）
-│   ├── mapping.md                # 旧字段名 → 标准名映射对照表（含 ⚠️ 待确认项）
-│   ├── type-standard.md          # 类型规范细则（六类型定义/存储规则/错型修正/校验清单）
+│   ├── field-dictionary.md       # 历史供应链标准字段字典
+│   ├── field-dictionary.csv      # 历史字典 CSV 版
+│   ├── mapping.md                # 旧字段名 → 标准名映射
+│   ├── type-standard.md          # 类型规范细则
 │   ├── sql-result-standard.md    # 报表 SQL 结果集规范
-│   ├── physical-naming.md        # 数仓英文物理名规范（ODS/DWD/DWS/ADS）
-│   ├── ddl-standard.md           # CREATE TABLE / DDL 生成规约
+│   ├── warehouse-development-standard.md  # 当前 BI 项目数仓开发标准（优先）
+│   ├── physical-naming.md        # 历史供应链物理名规范
+│   ├── ddl-standard.md           # DDL 类型/索引/分区结构规约
 │   ├── alias-mapping.md          # 别名映射表
 │   └── example-migration.md      # 旧表迁移示例
 └── scripts/
     ├── check_table.py            # Excel 表结构与字段类型校验
     ├── check_cross.py            # 跨表字段/类型一致性校验
     ├── check_sql.py              # SQL 结果集规范校验
-    ├── gen_ddl.py                # 由字典/SQL 生成 DDL
+    ├── gen_ddl.py                # 旧供应链字典 DDL 生成
     ├── gen_dict_csv.py           # 字典 md → CSV 生成
-    └── self_check.py             # skill 自检入口
+    └── self_check.py             # skill 自检入口（28 项）
 ```
 
 ## 安装（WorkBuddy 用户级）
